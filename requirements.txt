@@ -1,0 +1,6 @@
+# Dependências do Kit Analítico
+# Instalação: pip install -r requirements.txt
+pandas>=3.0
+numpy>=1.26
+matplotlib>=3.8
+openpyxl>=3.1  # exportar tabelas para .xlsx
