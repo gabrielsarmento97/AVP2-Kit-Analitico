@@ -67,7 +67,7 @@ tipos_acidente ───(só o tipo de menor ordem)──┤
 | --- | --- |
 | Toda junção usa o **ano** junto com o identificador | os identificadores só são únicos dentro de cada ano |
 | A informação vai sempre do **acidente** para a **pessoa/veículo**, nunca o contrário | cada pessoa e cada veículo pertence a um único acidente; o contrário duplicaria linhas (um ônibus viraria dezenas de linhas) |
-| O pandas confere cada junção (`validate="many_to_one"`) e o Kit confere o total de linhas ao final | se uma junção duplicar linhas, a carga **para com erro**, em vez de devolver números inflados |
+| O pandas confere cada junção (`validate="one_to_one"` ou `"many_to_one"`, conforme o caso) e o Kit confere o total de linhas ao final | se uma junção duplicar linhas, a carga **para com erro**, em vez de devolver números inflados |
 | Uma causa e um tipo por acidente: a **principal** e o de **menor ordem** | é o que a maioria das perguntas pede e é estável ao longo dos anos (ver o Bloco 5 do TDE2) |
 
 ---
