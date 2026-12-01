@@ -1,0 +1,59 @@
+"""Peças comuns a todo o Kit: erro amigável, resultado padrão e formatação pt-BR."""
+
+from dataclasses import dataclass, field
+
+import pandas as pd
+
+
+class ErroKit(ValueError):
+    """Erro de uso (pedido inválido, filtro vazio, variável errada...).
+
+    O menu mostra só a mensagem, sem o traceback do Python, e volta ao menu.
+    """
+
+
+@dataclass
+class Resultado:
+    """Saída padrão de toda análise: o menu sabe exibir, exportar e desenhar."""
+
+    titulo: str
+    ferramenta: str                 # "simples", "classes", "central", "dispersao",
+                                    # "resumo", "cruzada_qq", "cruzada_qn", "cruzada_nn", "contagem"
+    variaveis: tuple = ()           # nomes das variáveis analisadas
+    unidade: str = ""               # "acidentes", "pessoas" ou "veículos"
+    n_validos: int = 0
+    ausentes: int = 0
+    tabela: pd.DataFrame | None = None
+    medidas: dict = field(default_factory=dict)        # nome da medida -> valor
+    justificativa: list = field(default_factory=list)  # frases para o relatório
+    avisos: list = field(default_factory=list)
+    dados: object = None            # dados brutos (para box-plot e dispersão)
+    extra: dict = field(default_factory=dict)          # tabelas complementares
+
+
+def fmt(valor, casas=2):
+    """Formata número no padrão brasileiro: 1.234.567,89.
+
+    O arredondamento é só de apresentação (Aula 04); os cálculos usam a
+    precisão total. O round do Python segue a regra do par (ABNT NBR 5891).
+    """
+
+    if valor is None or (isinstance(valor, float) and pd.isna(valor)):
+        return "—"
+    if isinstance(valor, (int,)) or (isinstance(valor, float) and float(valor).is_integer() and casas == 0):
+        texto = f"{int(valor):,}"
+    else:
+        texto = f"{round(float(valor), casas):,.{casas}f}"
+    return texto.replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def fmt_valor(valor):
+    """Formata um valor qualquer de célula: inteiro sem casas, real com 2 casas."""
+
+    if isinstance(valor, bool):
+        return str(valor)
+    if isinstance(valor, int) or (hasattr(valor, "is_integer") and not isinstance(valor, str) and float(valor).is_integer()):
+        return fmt(int(valor), 0)
+    if isinstance(valor, float):
+        return fmt(valor, 2)
+    return str(valor)

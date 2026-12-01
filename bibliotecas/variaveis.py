@@ -14,6 +14,8 @@ Ficam de fora os identificadores (id, pesid, id_veiculo), as colunas
 
 from dataclasses import dataclass
 
+from .comum import ErroKit
+
 # Tipos possíveis (Aula 02), mais "tempo" (série temporal) e "indicador" (0/1).
 NOMINAL = "nominal"        # qualitativa sem ordem
 ORDINAL = "ordinal"        # qualitativa com ordem natural
@@ -47,7 +49,7 @@ class Variavel:
     def __post_init__(self):
         # Erro já na importação se alguém digitar um tipo inexistente.
         if self.tipo not in TIPOS:
-            raise ValueError(f"Tipo inválido: {self.tipo!r}. Use um de {TIPOS}.")
+            raise ErroKit(f"Tipo inválido: {self.tipo!r}. Use um de {TIPOS}.")
 
     @property
     def quantitativa(self) -> bool:
@@ -67,7 +69,8 @@ VARIAVEIS = {
     "dia_semana": Variavel(ORDINAL, "Dia da semana", ACIDENTES, ordem=(
         "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira",
         "sexta-feira", "sábado", "domingo")),
-    "horario": Variavel(CONTINUA, "Horário", ACIDENTES, "hh:mm:ss"),
+    # Convertido na carga para horas decimais (18h30 = 18,5), para poder ir a classes.
+    "horario": Variavel(CONTINUA, "Horário", ACIDENTES, "horas"),
     "uf": Variavel(NOMINAL, "UF", ACIDENTES),
     "br": Variavel(NOMINAL, "Rodovia (BR)", ACIDENTES),
     "km": Variavel(CONTINUA, "Quilômetro", ACIDENTES, "km"),
@@ -153,7 +156,7 @@ def variavel(nome: str) -> Variavel:
         # Sugere nomes parecidos para corrigir digitação com pressa.
         parecidas = [n for n in VARIAVEIS if nome.lower() in n or n in nome.lower()]
         dica = f" Você quis dizer: {', '.join(parecidas)}?" if parecidas else ""
-        raise KeyError(f"Variável {nome!r} não está no mapa de tipos.{dica}") from None
+        raise ErroKit(f"Variável {nome!r} não está no mapa de tipos.{dica}") from None
 
 
 def conferir_colunas(tabela: str, colunas) -> None:
@@ -165,4 +168,4 @@ def conferir_colunas(tabela: str, colunas) -> None:
 
     faltando = [n for n, v in VARIAVEIS.items() if v.tabela == tabela and n not in colunas]
     if faltando:
-        raise ValueError(f"Colunas do mapa ausentes em {tabela}.csv: {faltando}")
+        raise ErroKit(f"Colunas do mapa ausentes em {tabela}.csv: {faltando}")
