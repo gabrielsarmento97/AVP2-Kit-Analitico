@@ -11,6 +11,7 @@ import pandas as pd
 
 from .comum import ErroKit, Resultado, fmt, fmt_valor
 from .frequencia import serie_valida
+from .variaveis import TEMPO
 
 # Tolerância do Kit para chamar a distribuição de "aproximadamente simétrica":
 # |média − mediana| até 5% do desvio padrão. Critério prático, não da aula.
@@ -52,8 +53,10 @@ def quartis(validos: pd.Series):
 
 def _exigir_quantitativa(v, nome: str, o_que: str):
     if not v.quantitativa:
-        raise ErroKit(f'{o_que} não se aplica: "{nome}" é {v.tipo_texto}.\n'
-                      "  Média, mediana e medidas de dispersão exigem variável quantitativa."
+        motivo = ("Média e dispersão de um período não respondem à pergunta: ele só ordena os casos."
+                  if v.tipo == TEMPO else
+                  "Média, mediana e medidas de dispersão exigem variável quantitativa.")
+        raise ErroKit(f'{o_que} não se aplica: "{nome}" é {v.tipo_texto}.\n  {motivo}'
                       "\n  Para essa variável, use a moda ou a distribuição de frequência.")
 
 
@@ -76,6 +79,13 @@ def tendencia_central(df: pd.DataFrame, nome: str, unidade: str) -> Resultado:
 
     if not v.quantitativa:
         # Qualitativa ou tempo: só a moda faz sentido (Aula 07).
+        # Tempo (ano, data) é numérico, mas a média de um período não tem leitura útil.
+        if v.tipo == TEMPO:
+            motivo = "Média e mediana de um período não respondem à pergunta: ele só ordena os casos."
+            aviso = "Média e mediana não foram calculadas porque a variável marca o período."
+        else:
+            motivo = "Média e mediana exigem valores numéricos."
+            aviso = "Média e mediana não foram calculadas porque a variável não é quantitativa."
         return Resultado(
             titulo=f"Tendência central — {v.rotulo}",
             medidas={"Moda": _texto_moda(modas, v.tipo),
@@ -84,10 +94,10 @@ def tendencia_central(df: pd.DataFrame, nome: str, unidade: str) -> Resultado:
                      "Classificação": classe},
             justificativa=[
                 f'"{nome}" é {v.tipo_texto}: a moda é a única medida de tendência central '
-                "aplicável. Média e mediana exigem valores numéricos.",
+                f"aplicável. {motivo}",
                 f"Base: {fmt(len(validos), 0)} {unidade} com valor válido; {fmt(ausentes, 0)} ausentes.",
             ],
-            avisos=["Média e mediana não foram calculadas porque a variável não é quantitativa."],
+            avisos=[aviso],
             **base,
         )
 

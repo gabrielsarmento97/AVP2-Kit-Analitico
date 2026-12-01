@@ -32,7 +32,9 @@ QUANTITATIVOS = (DISCRETA, CONTINUA)
 TIPO_TEXTO = {
     NOMINAL: "qualitativa nominal", ORDINAL: "qualitativa ordinal",
     DISCRETA: "quantitativa discreta", CONTINUA: "quantitativa contínua",
-    TEMPO: "variável de tempo", INDICADOR: "indicador 0/1 (qualitativa)",
+    # Tempo não é um tipo da Aula 02 (ano é quantitativa discreta); o texto
+    # diz para que a variável serve: marcar o período da série temporal.
+    TEMPO: "marcador de tempo, eixo da série temporal (não se calcula média)", INDICADOR: "indicador 0/1 (qualitativa)",
 }
 
 # Arquivos de origem em Base_tratada/dados_revisados/.
