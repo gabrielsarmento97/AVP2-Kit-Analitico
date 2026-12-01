@@ -28,6 +28,13 @@ TIPOS = (NOMINAL, ORDINAL, DISCRETA, CONTINUA, TEMPO, INDICADOR)
 QUALITATIVOS = (NOMINAL, ORDINAL, INDICADOR)
 QUANTITATIVOS = (DISCRETA, CONTINUA)
 
+# Tipo por extenso, para mensagens e justificativas.
+TIPO_TEXTO = {
+    NOMINAL: "qualitativa nominal", ORDINAL: "qualitativa ordinal",
+    DISCRETA: "quantitativa discreta", CONTINUA: "quantitativa contínua",
+    TEMPO: "variável de tempo", INDICADOR: "indicador 0/1 (qualitativa)",
+}
+
 # Arquivos de origem em Base_tratada/dados_revisados/.
 ACIDENTES = "acidentes"
 PESSOAS = "pessoas"
@@ -50,6 +57,10 @@ class Variavel:
         # Erro já na importação se alguém digitar um tipo inexistente.
         if self.tipo not in TIPOS:
             raise ErroKit(f"Tipo inválido: {self.tipo!r}. Use um de {TIPOS}.")
+
+    @property
+    def tipo_texto(self) -> str:
+        return TIPO_TEXTO[self.tipo]
 
     @property
     def quantitativa(self) -> bool:
