@@ -118,6 +118,26 @@ A primeira carga de cada visão leva de 5 a 25 segundos; depois fica em memória
 
 As saídas não vão para o git (são resultados, não código).
 
+### Alternativa: o painel no navegador (Streamlit)
+
+As mesmas ferramentas e validações do menu, numa página com filtros e o gráfico ao lado da tabela. Bom para explorar e para mostrar à banca. O menu de terminal continua sendo o **plano B**.
+
+```bash
+.venv/bin/streamlit run app.py          # Windows: .venv\Scripts\streamlit run app.py
+```
+
+Abre sozinho no navegador (endereço `http://localhost:8501`). Para encerrar: `Ctrl+C` no terminal. A primeira carga leva até ~30 s.
+
+| Onde | O que fazer |
+| --- | --- |
+| Lateral | visão (acidentes / pessoas / veículos) e filtros: ano, UF, BR, só vítimas (vários valores ao mesmo tempo) |
+| Topo | casos no recorte e o aviso das testemunhas na visão de pessoas |
+| Ferramenta | as mesmas 9 opções do menu; os seletores de variável mostram só as válidas |
+| Resultado | tabela/medidas, avisos, justificativa técnica e o gráfico (só os adequados; o primeiro é o recomendado) |
+| Downloads | **Baixar gráfico (PNG)** e **Baixar tabela e justificativa (Excel)**: vão para a pasta de downloads do navegador |
+
+O envio de estatísticas de uso do Streamlit está desligado em `.streamlit/config.toml`.
+
 ---
 
 ## 4. Onde está cada coisa
@@ -131,7 +151,10 @@ As saídas não vão para o git (são resultados, não código).
 | `checklist.md` | checklist de verificação aplicado a cada resposta |
 | `protocolo_pitch.md` | papéis da equipe, linha do tempo do dia, estrutura do pitch e modelo do relatório |
 | `__main__.py` | menu interativo: conversa com o usuário e chama as peças |
-| `bibliotecas/` | peças do Kit (cálculo; não sabem nada do menu) |
+| `app.py` | painel no navegador (Streamlit) sobre as mesmas peças |
+| `.streamlit/config.toml` | configuração do painel (sem envio de estatísticas de uso) |
+| `bibliotecas/` | peças do Kit (cálculo; não sabem nada do menu nem do painel) |
+| `bibliotecas/exportar.py` | exportação de um resultado para Excel (arquivo ou download) |
 | `bibliotecas/variaveis.py` | tipo estatístico de cada variável (Aula 02): fonte única usada por todas as peças |
 | `bibliotecas/comum.py` | erro amigável (ErroKit), resultado padrão e números no formato brasileiro |
 | `bibliotecas/base.py` | carga da base e as três visões (acidentes, pessoas, veículos), com filtros |
