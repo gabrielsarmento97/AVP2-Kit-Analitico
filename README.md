@@ -146,6 +146,7 @@ O envio de estatísticas de uso do Streamlit está desligado em `.streamlit/conf
 | --- | --- |
 | `README.md` | este guia de uso |
 | `dicionario_dados.md` | variáveis, tipos, domínios, volumetria, regras de uso e armadilhas da base limpa |
+| `base_e_kit.md` | quais CSVs da base limpa o Kit lê, como viram as três visões e quais servem só para validação |
 | `requirements.txt` | bibliotecas e versões do ambiente |
 | `desc_bibliotecas.md` | para que serve cada biblioteca externa do ambiente |
 | `checklist.md` | checklist de verificação aplicado a cada resposta |
