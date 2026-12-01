@@ -4,3 +4,5 @@ __pycache__/
 # Saídas geradas pelo uso do Kit (não são código)
 graficos/*.png
 tabelas/
+# Instruções locais do Claude Code (não versionar)
+CLAUDE.md
