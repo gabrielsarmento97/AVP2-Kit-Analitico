@@ -241,7 +241,7 @@ def opcao_simples(s: Sessao) -> Resultado:
 
 def opcao_classes(s: Sessao) -> Resultado:
     nome = s.escolher_variavel("Variáveis quantitativas", lambda v: v.quantitativa)
-    k = ler("Número de classes [Enter = automático pela Aula 05]: ")
+    k = ler("Número de classes [Enter = automático: k = √n, de 5 a 20]: ")
     if k and not k.isdigit():
         raise ErroKit("O número de classes deve ser um inteiro.")
     return frequencia.distribuicao_classes(s.dados(), nome, s.unidade, int(k) if k else None)
@@ -253,7 +253,7 @@ def opcao_cruzada(s: Sessao) -> Resultado:
     vl, vc = variavel(linha), variavel(coluna)
     base = "linha"
     if not vl.quantitativa and not vc.quantitativa:
-        base = escolher("Base da frequência relativa (Aula 06):", [
+        base = escolher("Base da frequência relativa:", [
             ("Total da linha — compara a 2ª variável entre as categorias da 1ª", "linha"),
             ("Total da coluna — compara a 1ª variável entre as categorias da 2ª", "coluna"),
             ("Total geral — % de todos os casos em cada combinação", "total")], padrao=0)
@@ -298,7 +298,7 @@ def depois_do_resultado(s: Sessao, res: Resultado):
                 print(f"\n✓ Salvo em: {exportar.excel(res, s.recorte())}")
             else:
                 lista = graficos.opcoes(res)
-                indice = escolher("Gráficos adequados a este resultado (Aula 06):",
+                indice = escolher("Gráficos adequados a este resultado:",
                                   [(nome, i) for i, (nome, _) in enumerate(lista)], padrao=0)
                 print("Gerando…")
                 caminho, justificativa = graficos.gerar(res, indice, s.recorte())

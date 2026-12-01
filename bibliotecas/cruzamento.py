@@ -96,14 +96,14 @@ def _quali_quali(df, linha, coluna, unidade, base) -> Resultado:
         tabela=com_totais.reset_index(),
         extra={"percentual": percentual.reset_index(), "base": base, "contagem": contagem},
         justificativa=[
-            f"Tabulação cruzada qualitativa × qualitativa (Aula 06): \"{linha}\" ({vl.tipo_texto}) "
+            f"Tabulação cruzada qualitativa × qualitativa: \"{linha}\" ({vl.tipo_texto}) "
             f"nas linhas e \"{coluna}\" ({vc.tipo_texto}) nas colunas; células = contagens de {unidade}.",
             f"Frequência relativa sobre o {BASES[base]}"
             + {"total": ": % de todos os casos em cada combinação.",
                "linha": ": compara a distribuição da coluna entre as categorias da linha.",
                "coluna": ": compara a distribuição da linha entre as categorias da coluna."}[base],
             "Comparar grupos sempre pelos percentuais, nunca pelos valores absolutos (grupos de "
-            "tamanhos diferentes enganam). Inversão de padrão entre grupos indica associação (Aula 06).",
+            "tamanhos diferentes enganam). Inversão de padrão entre grupos indica associação.",
             f"Base: {fmt(len(pares), 0)} {unidade} com as duas variáveis preenchidas; "
             f"{fmt(perdidos, 0)} ficaram fora por ausência em alguma delas.",
         ],
@@ -144,11 +144,11 @@ def _quali_quanti(df, cat, num, unidade) -> Resultado:
         dados=pares.assign(**{cat: categorias}),
         extra={"por_categoria": por_categoria.reset_index()},
         justificativa=[
-            f"Tabulação cruzada qualitativa × quantitativa (Aula 06): \"{num}\" ({vnum.tipo_texto}) "
+            f"Tabulação cruzada qualitativa × quantitativa: \"{num}\" ({vnum.tipo_texto}) "
             f"agrupada em classes e cruzada com as categorias de \"{cat}\" ({vcat.tipo_texto}).",
             *textos,
             "Tabela complementar: média, mediana e desvio padrão (populacional) de "
-            f"\"{num}\" em cada categoria (Aulas 07 e 08), para comparar os grupos.",
+            f"\"{num}\" em cada categoria, para comparar os grupos.",
             f"Base: {fmt(len(pares), 0)} {unidade} com as duas variáveis preenchidas; "
             f"{fmt(perdidos, 0)} ficaram fora por ausência em alguma delas.",
         ],
@@ -164,7 +164,7 @@ def _quanti_quanti(df, x, y, unidade) -> Resultado:
         variaveis=(x, y), unidade=unidade, n_validos=len(pares), ausentes=perdidos,
         tabela=amostra, dados=pares,
         justificativa=[
-            f"Cruzamento quantitativa × quantitativa (Aula 06): \"{x}\" e \"{y}\" são quantitativas, "
+            f"Cruzamento quantitativa × quantitativa: \"{x}\" e \"{y}\" são quantitativas, "
             "então não se monta distribuição de frequência; cada caso é um par ordenado (x, y).",
             "A análise é feita pelo gráfico de dispersão: os pontos sobem juntos, descem juntos "
             "ou não têm padrão? A tabela mostra só os primeiros pares, como exemplo.",

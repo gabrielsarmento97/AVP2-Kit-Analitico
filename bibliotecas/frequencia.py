@@ -57,7 +57,7 @@ def contar_total(df: pd.DataFrame, unidade: str) -> Resultado:
         titulo=f"Total de {unidade} no recorte", ferramenta="contagem",
         unidade=unidade, n_validos=len(df), medidas={f"Total de {unidade}": len(df)},
         justificativa=[f"Contagem de {unidade} distintos: a visão tem uma linha por caso, "
-                       "então o total é o número de linhas (unidade declarada, TDE2 Bloco 1)."],
+                       "então o total é o número de linhas (unidade de análise declarada)."],
     )
 
 
@@ -74,7 +74,7 @@ def contar_indicador(df: pd.DataFrame, nome: str, unidade: str) -> Resultado:
         medidas={f"Casos ({v.rotulo})": casos, f"Total de {unidade}": len(validos),
                  "Proporção (%)": casos / len(validos) * 100},
         justificativa=[f'"{nome}" é um indicador 0/1: a soma é a contagem de casos; '
-                       f"a proporção usa como base o total de {unidade} com valor válido (Aula 04, base de comparação)."],
+                       f"a proporção usa como base o total de {unidade} com valor válido (base de comparação)."],
     )
 
 
@@ -88,7 +88,7 @@ def distribuicao_simples(df: pd.DataFrame, nome: str, unidade: str) -> Resultado
     if v.tipo == CONTINUA:
         raise ErroKit(f'"{nome}" é quantitativa contínua: os valores quase não se repetem, '
                       "e a tabela simples teria uma linha por valor.\n"
-                      "  Use a distribuição em classes (Aula 05).")
+                      "  Use a distribuição em classes.")
 
     contagem = validos.value_counts(sort=False)
     if v.tipo == ORDINAL and v.ordem:
@@ -104,7 +104,7 @@ def distribuicao_simples(df: pd.DataFrame, nome: str, unidade: str) -> Resultado
     avisos = []
     if v.tipo == DISCRETA and len(contagem) > LIMITE_SIMPLES:
         avisos.append(f"{len(contagem)} valores diferentes: para discreta com muitos valores, "
-                      "a Aula 05 indica a distribuição em classes.")
+                      "o indicado é a distribuição em classes.")
     if v.tipo == NOMINAL and len(contagem) > 40:
         avisos.append(f"{len(contagem)} categorias: considere filtrar o recorte "
                       "ou usar uma variável agrupada (ex.: causa_grupo).")
@@ -114,10 +114,10 @@ def distribuicao_simples(df: pd.DataFrame, nome: str, unidade: str) -> Resultado
         variaveis=(nome,), unidade=unidade, n_validos=len(validos), ausentes=ausentes,
         tabela=tabela_frequencia(contagem, v.rotulo),
         justificativa=[
-            f"Distribuição de frequência simples (Aula 05): \"{nome}\" é {v.tipo_texto}, "
+            f"Distribuição de frequência simples: \"{nome}\" é {v.tipo_texto}, "
             "com valores que se repetem; cada categoria é uma linha.",
             f"Linhas {ordem_txt}. fi% e Fi% sobre {fmt(len(validos), 0)} {unidade} com valor válido "
-            f"({fmt(ausentes, 0)} ausentes ficam fora da base de cálculo, Aula 08).",
+            f"({fmt(ausentes, 0)} ausentes ficam fora da base de cálculo).",
         ],
         avisos=avisos,
     )
@@ -146,7 +146,7 @@ def montar_classes(validos: pd.Series, discreta: bool, k=None):
             k_formal = round(math.sqrt(n))
             k = min(max(k_formal, K_MIN), K_MAX)
             textos.append(f"Procedimento formal (n = {fmt(n, 0)} ≥ 25): k = √n = {fmt(k_formal, 0)}"
-                          + (f", limitado a {k} (a Aula 05 recomenda de 5 a 20 classes)."
+                          + (f", limitado a {k} (recomendação: de 5 a 20 classes)."
                              if k != k_formal else "."))
         else:
             k = K_MIN
@@ -155,7 +155,7 @@ def montar_classes(validos: pd.Series, discreta: bool, k=None):
         if not 1 <= int(k) <= 50:
             raise ErroKit("Número de classes deve ficar entre 1 e 50.")
         k = int(k)
-        textos.append(f"Número de classes definido pelo analista: k = {k} (procedimento informal, Aula 05).")
+        textos.append(f"Número de classes definido pelo analista: k = {k} (procedimento informal).")
 
     casas = 0 if discreta else 2
     h = (maior - menor) / k
@@ -185,8 +185,8 @@ def distribuicao_classes(df: pd.DataFrame, nome: str, unidade: str, k=None) -> R
 
     v, validos, ausentes = serie_valida(df, nome)
     if not v.quantitativa:
-        raise ErroKit(f'"{nome}" é {v.tipo_texto}: classes só se aplicam a variáveis quantitativas '
-                      "(Aula 05).\n  Use a distribuição de frequência simples.")
+        raise ErroKit(f'"{nome}" é {v.tipo_texto}: classes só se aplicam a variáveis quantitativas.'
+                      "\n  Use a distribuição de frequência simples.")
 
     limites, indice, textos = montar_classes(validos, v.tipo == DISCRETA, k)
     contagem = pd.Series(np.bincount(indice, minlength=len(limites) - 1),
@@ -200,12 +200,12 @@ def distribuicao_classes(df: pd.DataFrame, nome: str, unidade: str, k=None) -> R
         tabela=tabela, dados=validos,
         extra={"limites": limites},
         justificativa=[
-            f"Distribuição em classes (Aula 05): \"{nome}\" é quantitativa "
+            f"Distribuição em classes: \"{nome}\" é quantitativa "
             f"{'discreta com muitos valores' if v.tipo == DISCRETA else 'contínua'}, "
             "então os valores são agrupados em intervalos (perde-se o valor exato).",
             *textos,
             "Notação a |– b inclui a e exclui b; a última classe |–| inclui o maior valor. "
             "PM = ponto médio da classe.",
-            f"Base de cálculo: {fmt(len(validos), 0)} {unidade} com valor válido; {fmt(ausentes, 0)} ausentes (Aula 08).",
+            f"Base de cálculo: {fmt(len(validos), 0)} {unidade} com valor válido; {fmt(ausentes, 0)} ausentes.",
         ],
     )

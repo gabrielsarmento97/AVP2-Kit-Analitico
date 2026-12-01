@@ -95,7 +95,7 @@ A primeira carga de cada visão leva de 5 a 25 segundos; depois fica em memória
 1. **Visão (opção 1)** pela unidade da pergunta: "quantos acidentes…" → acidentes; "quantas vítimas…" → pessoas; "frota…" → veículos.
 2. **Filtro (opção 2)**: ano (`2024`, `2023,2024` ou `2020-2025`), UF (`MG` ou `MG,SP`), BR (`116`). Para vítimas, marque **só vítimas** (exclui testemunhas). Os filtros se acumulam; "Limpar" zera.
 3. **Ferramenta (opções 3 a 9)**: a lista de variáveis mostra **só as válidas** para a ferramenta (ex.: dispersão só lista quantitativas).
-4. **Leia o resultado**: tabela/medidas, unidade, n válido, ausentes, avisos (⚠) e a **justificativa técnica** com a Aula, pronta para o relatório.
+4. **Leia o resultado**: tabela/medidas, unidade, n válido, ausentes, avisos (⚠) e a **justificativa técnica**, pronta para o relatório.
 5. **Depois do resultado**: gerar gráfico (só os adequados aparecem; Enter = recomendado) e/ou salvar em Excel. 0 volta ao menu.
 
 ### Validações embutidas

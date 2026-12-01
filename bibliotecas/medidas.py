@@ -53,8 +53,8 @@ def quartis(validos: pd.Series):
 def _exigir_quantitativa(v, nome: str, o_que: str):
     if not v.quantitativa:
         raise ErroKit(f'{o_que} não se aplica: "{nome}" é {v.tipo_texto}.\n'
-                      "  Média, mediana e medidas de dispersão exigem variável quantitativa "
-                      "(Aulas 07 e 08).\n  Para essa variável, use a moda ou a distribuição de frequência.")
+                      "  Média, mediana e medidas de dispersão exigem variável quantitativa."
+                      "\n  Para essa variável, use a moda ou a distribuição de frequência.")
 
 
 def _forma(media: float, mediana: float, desvio: float) -> str:
@@ -84,8 +84,8 @@ def tendencia_central(df: pd.DataFrame, nome: str, unidade: str) -> Resultado:
                      "Classificação": classe},
             justificativa=[
                 f'"{nome}" é {v.tipo_texto}: a moda é a única medida de tendência central '
-                "aplicável (Aula 07). Média e mediana exigem valores numéricos.",
-                f"Base: {fmt(len(validos), 0)} {unidade} com valor válido; {fmt(ausentes, 0)} ausentes (Aula 08).",
+                "aplicável. Média e mediana exigem valores numéricos.",
+                f"Base: {fmt(len(validos), 0)} {unidade} com valor válido; {fmt(ausentes, 0)} ausentes.",
             ],
             avisos=["Média e mediana não foram calculadas porque a variável não é quantitativa."],
             **base,
@@ -97,7 +97,7 @@ def tendencia_central(df: pd.DataFrame, nome: str, unidade: str) -> Resultado:
     avisos = []
     if "assimétrica" in forma:
         avisos.append("Distribuição assimétrica: a média é puxada pelos extremos; "
-                      "reporte a mediana junto da média (Aula 07).")
+                      "reporte a mediana junto da média.")
     if v.tipo == "continua":
         avisos.append("Variável contínua: a moda dos valores brutos diz pouco; "
                       "prefira a classe modal na distribuição em classes.")
@@ -106,13 +106,13 @@ def tendencia_central(df: pd.DataFrame, nome: str, unidade: str) -> Resultado:
         medidas={"Média": media, "Mediana": mediana, "Moda": _texto_moda(modas, v.tipo),
                  "Classificação da moda": classe, "Forma da distribuição": forma},
         justificativa=[
-            f'"{nome}" é {v.tipo_texto}: média, mediana e moda se aplicam (Aula 07).',
+            f'"{nome}" é {v.tipo_texto}: média, mediana e moda se aplicam.',
             "Média aritmética com todos os valores válidos; mediana = valor central dos dados "
             "ordenados (não é afetada por extremos).",
-            f"Forma (Aula 07, 7.6): {forma}. Critério do Kit: |média − mediana| até "
+            f"Forma da distribuição: {forma}. Critério do Kit: |média − mediana| até "
             f"{int(TOLERANCIA_SIMETRIA * 100)}% do desvio padrão = aproximadamente simétrica.",
             f"Base: {fmt(len(validos), 0)} {unidade} com valor válido; {fmt(ausentes, 0)} ausentes "
-            "(calculado só com os válidos, Aula 08).",
+            "(calculado só com os válidos).",
         ],
         avisos=avisos,
         **base,
@@ -144,7 +144,7 @@ def dispersao(df: pd.DataFrame, nome: str, unidade: str) -> Resultado:
     avisos = []
     if fora:
         avisos.append(f"{fmt(fora, 0)} valores fora de média ± 3σ. Esse critério é só um exemplo "
-                      "(Aula 08): com assimetria forte, o próprio extremo infla o σ e pode se esconder.")
+                      "entre outros: com assimetria forte, o próprio extremo infla o σ e pode se esconder.")
     if v.tipo == "continua" and nome in ("latitude", "longitude"):
         avisos.append("Coordenadas: dispersão em graus tem leitura limitada; prefira mapas ou recortes por UF.")
     return Resultado(
@@ -152,12 +152,12 @@ def dispersao(df: pd.DataFrame, nome: str, unidade: str) -> Resultado:
         ferramenta="dispersao", variaveis=(nome,), unidade=unidade,
         n_validos=len(validos), ausentes=ausentes, medidas=medidas, dados=validos,
         justificativa=[
-            f'"{nome}" é {v.tipo_texto}: medidas de dispersão se aplicam (Aula 08).',
+            f'"{nome}" é {v.tipo_texto}: medidas de dispersão se aplicam.',
             "Variância e desvio padrão populacionais (÷ N): a base é um censo do recorte, "
-            "não uma amostra (Aulas 02 e 08). O desvio volta à unidade original da variável.",
+            "não uma amostra. O desvio volta à unidade original da variável.",
             "CV = desvio ÷ média × 100: dispersão relativa, adimensional, para comparar grupos "
-            "com médias diferentes (Aula 08).",
-            f"Base: {fmt(len(validos), 0)} {unidade} com valor válido; {fmt(ausentes, 0)} ausentes (Aula 08).",
+            "com médias diferentes.",
+            f"Base: {fmt(len(validos), 0)} {unidade} com valor válido; {fmt(ausentes, 0)} ausentes.",
         ],
         avisos=avisos,
     )
@@ -179,7 +179,7 @@ def resumo(df: pd.DataFrame, nome: str, unidade: str) -> Resultado:
                      "Categorias distintas": int(validos.nunique()),
                      "Moda": _texto_moda(modas, v.tipo),
                      "Frequência da moda (%)": freq / len(validos) * 100},
-            justificativa=[f'"{nome}" é {v.tipo_texto}: resumo por contagem e moda (Aulas 05 e 07). '
+            justificativa=[f'"{nome}" é {v.tipo_texto}: resumo por contagem e moda. '
                            "Medidas numéricas não se aplicam."],
         )
 
@@ -199,8 +199,8 @@ def resumo(df: pd.DataFrame, nome: str, unidade: str) -> Resultado:
                  "CV (%)": desvio / media * 100 if media else "não definido",
                  "Forma da distribuição": _forma(media, q2, desvio)},
         justificativa=[
-            f'"{nome}" é {v.tipo_texto}: resumo com posição (Aula 07), dispersão (Aula 08) '
-            "e quartis do box-plot (Aula 06: Q1 e Q3 = medianas das metades).",
+            f'"{nome}" é {v.tipo_texto}: resumo com medidas de posição e de dispersão '
+            "e quartis do box-plot (Q1 e Q3 = medianas das metades).",
             "Desvio padrão populacional (÷ N): a base é um censo do recorte.",
         ],
     )

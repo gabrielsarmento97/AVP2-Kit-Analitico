@@ -25,7 +25,7 @@ from .variaveis import (DISCRETA, INDICADOR, NOMINAL, ORDINAL, TEMPO,  # noqa: E
                         variavel)
 
 PASTA = Path(__file__).resolve().parents[1] / "graficos"
-FONTE = "Fonte: PRF 2017–2025, base tratada (TDE2)"
+FONTE = "Fonte: PRF 2017–2025, base tratada"
 COR = "#2f6db5"
 EIXO_BR = FuncFormatter(lambda x, _: fmt(x, 0) if float(x).is_integer() else fmt(x, 1))
 
@@ -101,7 +101,7 @@ def colunas(res, recorte, horizontal=False):
             plt.setp(ax.get_xticklabels(), rotation=45, ha="right")
     tipo = "barras" if horizontal else "colunas"
     return _salvar(fig, res, tipo), (
-        f"Gráfico de {tipo} (Aula 06): compara quantidades entre categorias"
+        f"Gráfico de {tipo}: compara quantidades entre categorias"
         + (" com os valores na horizontal, útil para rótulos longos." if horizontal else "."))
 
 
@@ -126,7 +126,7 @@ def pareto(res, recorte):
     ax2.set_ylabel("% acumulado")
     ax2.axhline(80, color="#999999", linestyle="--", linewidth=0.8)
     return _salvar(fig, res, "pareto"), (
-        "Diagrama de Pareto (Aula 06): categorias da maior para a menor frequência com o % "
+        "Diagrama de Pareto: categorias da maior para a menor frequência com o % "
         "acumulado, para priorizar as poucas categorias que concentram a maior parte dos casos.")
 
 
@@ -143,7 +143,7 @@ def linhas(res, recorte):
     ax.set_ylabel(f"Frequência absoluta ({res.unidade})")
     ax.set_xlabel(_rotulo_eixo(res.variaveis[0]))
     return _salvar(fig, res, "linhas"), (
-        "Gráfico de linhas / série temporal (Aula 06): o eixo x é o tempo (só ordena) e o "
+        "Gráfico de linhas / série temporal: o eixo x é o tempo (só ordena) e o "
         "eixo y a variável; enfatiza a evolução ao longo do período.")
 
 
@@ -159,7 +159,7 @@ def histograma(res, recorte):
     ax.set_ylabel(f"Frequência absoluta ({res.unidade})")
     ax.set_xlabel(_rotulo_eixo(res.variaveis[0]))
     return _salvar(fig, res, "histograma"), (
-        "Histograma (Aula 06): distribuição de frequência em classes de uma variável "
+        "Histograma: distribuição de frequência em classes de uma variável "
         "quantitativa; as colunas se tocam porque o eixo é contínuo.")
 
 
@@ -173,7 +173,7 @@ def ogiva(res, recorte):
     ax.set_ylabel(f"Frequência acumulada Fi ({res.unidade})")
     ax.set_xlabel(_rotulo_eixo(res.variaveis[0]) + " — fronteira superior da classe")
     return _salvar(fig, res, "ogiva"), (
-        "Ogiva (Aula 06): frequência acumulada na fronteira superior de cada classe; começa "
+        "Ogiva: frequência acumulada na fronteira superior de cada classe; começa "
         "em 0, termina em n e nunca desce. A subida mais íngreme é a classe mais frequente.")
 
 
@@ -185,7 +185,7 @@ def boxplot(res, recorte):
     ax.xaxis.set_major_formatter(EIXO_BR)
     ax.set_xlabel(_rotulo_eixo(res.variaveis[0]))
     return _salvar(fig, res, "boxplot"), (
-        "Box-plot (Aula 06): mínimo, Q1, mediana, Q3, máximo e valores discrepantes (pontos); "
+        "Box-plot: mínimo, Q1, mediana, Q3, máximo e valores discrepantes (pontos); "
         "a caixa vai de Q1 a Q3 e mostra os 50% centrais.")
 
 
@@ -217,7 +217,7 @@ def colunas_agrupadas(res, recorte, empilhadas=False):
     ax.legend(title=variavel(res.variaveis[1]).rotulo, fontsize=8)
     tipo = "colunas_empilhadas" if empilhadas else "colunas_agrupadas"
     return _salvar(fig, res, tipo), (
-        f"Colunas {'empilhadas' if empilhadas else 'agrupadas'} em % {base} (Aula 06): compara "
+        f"Colunas {'empilhadas' if empilhadas else 'agrupadas'} em % {base}: compara "
         "as categorias pelos percentuais, não pelos absolutos, porque os grupos têm tamanhos diferentes.")
 
 
@@ -240,7 +240,7 @@ def boxplot_grupos(res, recorte):
     ax.set_ylabel(_rotulo_eixo(num))
     ax.set_xlabel(_rotulo_eixo(cat))
     return _salvar(fig, res, "boxplot_grupos"), (
-        "Box-plots lado a lado (Aula 06): comparam a mesma variável quantitativa entre grupos; "
+        "Box-plots lado a lado: comparam a mesma variável quantitativa entre grupos; "
         "mediana mais alta = valores maiores, caixa maior = mais dispersão, pontos = discrepantes.")
 
 
@@ -253,7 +253,7 @@ def dispersao(res, recorte):
     ax.set_xlabel(_rotulo_eixo(x))
     ax.set_ylabel(_rotulo_eixo(y))
     return _salvar(fig, res, "dispersao"), (
-        "Gráfico de dispersão (Aula 06): cada ponto é um caso (x, y); mostra se as duas "
+        "Gráfico de dispersão: cada ponto é um caso (x, y); mostra se as duas "
         "variáveis quantitativas sobem juntas, descem juntas ou não têm padrão.")
 
 

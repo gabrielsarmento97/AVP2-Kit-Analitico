@@ -116,7 +116,7 @@ except ErroKit as e:
     st.stop()
 
 st.sidebar.title("📊 Kit Analítico")
-st.sidebar.caption("Base PRF 2017–2025 (tratada no TDE2)")
+st.sidebar.caption("Base PRF 2017–2025 (dados tratados)")
 visao = st.sidebar.radio(
     "Visão (unidade de análise)", list(VISOES),
     format_func=lambda v: {"acidentes": "Acidentes — 1 linha por acidente",
@@ -183,7 +183,7 @@ if aceita is not None:
         var2 = b.selectbox("2ª variável (colunas)", [n for n in opcoes if n != var1],
                            format_func=rotulo_variavel)
         if not variavel(var1).quantitativa and not variavel(var2).quantitativa:
-            base_fr = st.radio("Base da frequência relativa (Aula 06)", list(BASES),
+            base_fr = st.radio("Base da frequência relativa", list(BASES),
                                format_func=lambda b_: {"linha": "Total da linha — compara a 2ª variável entre as categorias da 1ª",
                                                        "coluna": "Total da coluna — compara a 1ª variável entre as categorias da 2ª",
                                                        "total": "Total geral — % de todos os casos em cada combinação"}[b_],
@@ -191,7 +191,7 @@ if aceita is not None:
     else:
         var1 = st.selectbox("Variável (só as válidas para esta ferramenta)", opcoes, format_func=rotulo_variavel)
     if ferramenta.startswith("Distribuição de frequência em classes"):
-        k_txt = st.number_input("Número de classes (0 = automático pela Aula 05)", 0, 50, 0)
+        k_txt = st.number_input("Número de classes (0 = automático: k = √n, de 5 a 20)", 0, 50, 0)
         k = int(k_txt) or None
 
 # ----------------------------------------------------------------------
