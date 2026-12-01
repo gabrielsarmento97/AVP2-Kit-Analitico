@@ -66,6 +66,7 @@ def formatar_tabela(tabela: pd.DataFrame) -> pd.DataFrame:
     exibir = tabela.copy()
     for c in exibir.columns:
         exibir[c] = [fmt_celula(c, v.item() if hasattr(v, "item") else v) for v in exibir[c]]
+    exibir.columns = [str(c) for c in exibir.columns]   # nomes de coluna sempre texto
     return exibir
 
 

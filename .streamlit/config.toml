@@ -1,0 +1,8 @@
+# Configuração do app (app.py)
+[browser]
+# Não enviar estatísticas de uso para fora da máquina
+gatherUsageStats = false
+
+[server]
+# Abre o navegador sozinho ao rodar "streamlit run app.py"
+headless = false
