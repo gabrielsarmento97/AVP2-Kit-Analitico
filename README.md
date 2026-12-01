@@ -128,6 +128,8 @@ As saídas não vão para o git (são resultados, não código).
 | `dicionario_dados.md` | variáveis, tipos, domínios, volumetria, regras de uso e armadilhas da base limpa |
 | `requirements.txt` | bibliotecas e versões do ambiente |
 | `desc_bibliotecas.md` | para que serve cada biblioteca externa do ambiente |
+| `checklist.md` | checklist de verificação aplicado a cada resposta |
+| `protocolo_pitch.md` | papéis da equipe, linha do tempo do dia, estrutura do pitch e modelo do relatório |
 | `__main__.py` | menu interativo: conversa com o usuário e chama as peças |
 | `bibliotecas/` | peças do Kit (cálculo; não sabem nada do menu) |
 | `bibliotecas/variaveis.py` | tipo estatístico de cada variável (Aula 02): fonte única usada por todas as peças |
