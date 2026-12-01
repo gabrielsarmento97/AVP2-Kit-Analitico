@@ -160,6 +160,47 @@ VARIAVEIS = {
 }
 
 
+# Nomes dos grupos de causa e de tipo (TDE2, Bloco 5). Na carga, o código vira
+# "G01 – Atenção e reação do condutor", para tabelas e gráficos se explicarem
+# sozinhos. Os nomes de causa são descritivos, resumidos dos rótulos de cada
+# grupo (dicionario_dados.md, seção 8); os de tipo vêm dos próprios rótulos (seção 9).
+NOMES_GRUPOS = {
+    "G01": "Atenção e reação do condutor",
+    "G02": "Velocidade",
+    "G03": "Distância, manobras e ultrapassagem",
+    "G04": "Álcool e substâncias (condutor)",
+    "G05": "Condição física do condutor",
+    "G06": "Desobediência às normas (condutor)",
+    "G07": "Pedestre",
+    "G08": "Falhas mecânicas",
+    "G09": "Iluminação e visibilidade",
+    "G10": "Condições da via",
+    "G11": "Sinalização",
+    "G12": "Animais na pista",
+    "G13": "Fenômenos da natureza",
+    "G14": "Carga",
+    "G15": "Agressão externa",
+    "G16": "Saúde mental",
+    "T00": "Não informado",
+    "T01": "Colisão traseira",
+    "T02": "Saída de leito carroçável",
+    "T03": "Colisão lateral",
+    "T04": "Colisão transversal",
+    "T05": "Colisão frontal",
+    "T06": "Colisão com objeto",
+    "T07": "Capotamento",
+    "T08": "Tombamento",
+    "T09": "Queda de ocupante de veículo",
+    "T10": "Atropelamento de pedestre",
+    "T11": "Atropelamento de animal",
+    "T12": "Engavetamento",
+    "T13": "Derramamento de carga",
+    "T14": "Incêndio",
+    "T15": "Danos eventuais / eventos atípicos",
+    "T16": "Sinistro pessoal de trânsito",
+}
+GRUPOS = ("causa_grupo", "tipo_grupo")
+
 # Variáveis cujos valores são anos: exibidas sem ponto de milhar (2017, não 2.017).
 ESCALA_ANO = ("ano", "ano_fabricacao_veiculo")
 

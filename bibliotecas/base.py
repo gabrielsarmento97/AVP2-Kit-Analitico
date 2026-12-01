@@ -18,8 +18,8 @@ import pandas as pd
 
 from .comum import ErroKit
 from .variaveis import (
-    ACIDENTES, CAUSAS, CONTINUA, DISCRETA, INDICADOR, NOMINAL, ORDINAL, PESSOAS,
-    TEMPO, TIPOS_ACIDENTE, VARIAVEIS, VEICULOS, conferir_colunas,
+    ACIDENTES, CAUSAS, CONTINUA, DISCRETA, GRUPOS, INDICADOR, NOMES_GRUPOS, NOMINAL,
+    ORDINAL, PESSOAS, TEMPO, TIPOS_ACIDENTE, VARIAVEIS, VEICULOS, conferir_colunas,
 )
 
 # Base_tratada/dados_revisados, a partir de Kit_Analítico/bibliotecas/base.py.
@@ -49,6 +49,9 @@ def _converter(serie: pd.Series, nome: str) -> pd.Series:
         return pd.Categorical(serie, categories=v.ordem, ordered=True)
     if v.tipo == ORDINAL:
         return pd.to_numeric(serie)          # ordinal numérica (ordem_tipo_acidente)
+    if nome in GRUPOS:
+        # "G01" -> "G01 – Atenção e reação do condutor" (código desconhecido fica como está).
+        serie = serie.map(lambda c: f"{c} – {NOMES_GRUPOS[c]}" if c in NOMES_GRUPOS else c)
     if v.tipo in (NOMINAL, TEMPO):
         return serie.astype("category")      # category economiza muita memória
     return serie
