@@ -222,7 +222,10 @@ def colunas_agrupadas(res, recorte, empilhadas=False):
         plt.setp(ax.get_xticklabels(), rotation=45, ha="right")
     ax.set_ylabel(f"% {base}")
     ax.set_xlabel(_rotulo_eixo(res.variaveis[0]))
-    ax.legend(title=variavel(res.variaveis[1]).rotulo, fontsize=8)
+    # Legenda fora da área das barras (à direita), para não cobrir os dados
+    # quando há muitas categorias ou rótulos longos.
+    ax.legend(title=variavel(res.variaveis[1]).rotulo, fontsize=8,
+              loc="upper left", bbox_to_anchor=(1.01, 1), borderaxespad=0)
     tipo = "colunas_empilhadas" if empilhadas else "colunas_agrupadas"
     return _salvar(fig, res, tipo), (
         f"Colunas {'empilhadas' if empilhadas else 'agrupadas'} em % {base}: compara "
