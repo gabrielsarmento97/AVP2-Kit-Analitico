@@ -4,3 +4,4 @@ pandas>=3.0
 numpy>=1.26
 matplotlib>=3.8
 openpyxl>=3.1  # exportar tabelas para .xlsx
+plotext>=5.2  # opcional: gráfico rápido no terminal
