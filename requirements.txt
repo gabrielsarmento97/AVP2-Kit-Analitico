@@ -1,5 +1,5 @@
 # Dependências do Kit Analítico (versões fixas: toda a equipe usa as mesmas)
-# Instalação: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+# Como montar e ativar o ambiente: ver README.md
 pandas==3.1.2
 numpy==2.5.5
 matplotlib==3.11.2
