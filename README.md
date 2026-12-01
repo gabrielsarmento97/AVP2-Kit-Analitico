@@ -68,6 +68,7 @@ pergunta revelada
 | `README.md` | este guia de uso |
 | `dicionario_dados.md` | variáveis, tipos, domínios, volumetria, regras de uso e armadilhas da base limpa |
 | `requirements.txt` | bibliotecas e versões do ambiente |
+| `desc_bibliotecas.md` | para que serve cada biblioteca externa do ambiente |
 | `__main__.py` | ponto de entrada: lista e executa as análises |
 | `bibliotecas/` | peças do Kit |
 | `bibliotecas/variaveis.py` | tipo estatístico de cada variável (Aula 02): fonte única usada por todas as peças |
