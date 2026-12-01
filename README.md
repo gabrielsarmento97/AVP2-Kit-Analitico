@@ -8,9 +8,18 @@ Ferramentas para responder, durante a Jornada de Dados (AVP2 de Estatística), p
 
 Na pasta `Kit_Analítico/`:
 
+**Linux / macOS:**
+
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
+```
+
+**Windows (PowerShell ou Prompt de Comando):**
+
+```bat
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
 ```
 
 - O primeiro comando **cria** o ambiente virtual na pasta `.venv/`.
@@ -34,10 +43,13 @@ python __main__.py
 deactivate                    # para sair do ambiente
 ```
 
+No Windows, a ativação é `.venv\Scripts\activate` (PowerShell: `.venv\Scripts\Activate.ps1`).
+
 **b) Chamar pelo caminho completo** (funciona sempre, mesmo sem ativar):
 
 ```bash
-.venv/bin/python __main__.py
+.venv/bin/python __main__.py          # Linux / macOS
+.venv\Scripts\python __main__.py      # Windows
 ```
 
 > No dia, prefira a forma **b**: não depende de ninguém lembrar de ativar.
@@ -60,7 +72,7 @@ pergunta revelada
 ### Abrir o menu
 
 ```bash
-.venv/bin/python __main__.py
+.venv/bin/python __main__.py          # Windows: .venv\Scripts\python __main__.py
 ```
 
 A primeira carga de cada visão leva de 5 a 25 segundos; depois fica em memória até sair.
