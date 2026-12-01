@@ -196,17 +196,19 @@ def colunas_agrupadas(res, recorte, empilhadas=False):
     pct = res.extra["percentual"].set_index(res.extra["percentual"].columns[0])
     base = {"total": "do total geral", "linha": "da linha", "coluna": "da coluna"}[res.extra["base"]]
     fig, ax = _figura(res, recorte, largura=11)
-    linhas_, cols = list(pct.index.astype(str)), list(pct.columns.astype(str))
+    # As colunas podem ser números (ano, indicador 0/1): busca pelo nome original
+    # e converte para texto só no rótulo da legenda.
+    linhas_, cols = list(pct.index.astype(str)), list(pct.columns)
     x = np.arange(len(linhas_))
     if empilhadas:
         fundo = np.zeros(len(linhas_))
         for c in cols:
-            ax.bar(x, pct[c].to_numpy(), bottom=fundo, label=c)
+            ax.bar(x, pct[c].to_numpy(), bottom=fundo, label=str(c))
             fundo += pct[c].to_numpy()
     else:
         largura = 0.8 / len(cols)
         for i, c in enumerate(cols):
-            ax.bar(x + i * largura - 0.4 + largura / 2, pct[c].to_numpy(), width=largura, label=c)
+            ax.bar(x + i * largura - 0.4 + largura / 2, pct[c].to_numpy(), width=largura, label=str(c))
     ax.set_xticks(x, linhas_)
     if len(linhas_) > 6:
         plt.setp(ax.get_xticklabels(), rotation=45, ha="right")
