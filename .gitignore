@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 .venv/
+# Saídas geradas pelo uso do Kit (não são código)
+graficos/*.png
+tabelas/
