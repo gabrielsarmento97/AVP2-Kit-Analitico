@@ -10,18 +10,15 @@ As peças de cálculo ficam em bibliotecas/; este arquivo só conversa com o usu
 
 import os
 import sys
-from datetime import datetime
-from pathlib import Path
 
 import pandas as pd
 
-from bibliotecas import frequencia, graficos, medidas
-from bibliotecas.base import ANOS, VISOES, BasePRF
-from bibliotecas.comum import ErroKit, Resultado, fmt, fmt_valor
+from bibliotecas import exportar, frequencia, graficos, medidas
+from bibliotecas.base import VISOES, BasePRF, aviso_unidade
+from bibliotecas.comum import ErroKit, Resultado, fmt, formatar_medida, formatar_tabela
 from bibliotecas.cruzamento import BASES, tabulacao_cruzada
 from bibliotecas.variaveis import CONTINUA, INDICADOR, VARIAVEIS, variavel
 
-PASTA_TABELAS = Path(__file__).resolve().parent / "tabelas"
 MAX_LINHAS_TELA = 40   # tabelas maiores são cortadas na tela (completas no Excel)
 
 
@@ -95,20 +92,10 @@ def confirmar(texto: str) -> bool:
 # ======================================================================
 # Exibição dos resultados
 # ======================================================================
-def _celula(coluna: str, valor) -> str:
-    if isinstance(valor, float) and pd.isna(valor):
-        return "—"
-    if isinstance(valor, (float, int)) and ("%" in str(coluna) or isinstance(valor, float)):
-        return fmt(valor, 2) if not (isinstance(valor, int) or float(valor).is_integer()) or "%" in str(coluna) else fmt(int(valor), 0)
-    return fmt_valor(valor)
-
-
 def mostrar_tabela(tabela: pd.DataFrame, titulo: str = "") -> None:
     if titulo:
         print(f"\n  {titulo}")
-    exibir = tabela.copy()
-    for c in exibir.columns:
-        exibir[c] = [_celula(c, v) for v in exibir[c]]
+    exibir = formatar_tabela(tabela)
     if len(exibir) > MAX_LINHAS_TELA:
         print(exibir.head(MAX_LINHAS_TELA).to_string(index=False))
         print(f"  … {len(exibir) - MAX_LINHAS_TELA} linhas não mostradas (salve em Excel para ver tudo).")
@@ -131,8 +118,7 @@ def mostrar(res: Resultado) -> None:
     if res.medidas:
         largura = max(len(k) for k in res.medidas)
         for k, v in res.medidas.items():
-            texto = fmt(v, 2) if isinstance(v, float) else (fmt(v, 0) if isinstance(v, int) else str(v))
-            print(f"  {k:<{largura}} : {texto}")
+            print(f"  {k:<{largura}} : {formatar_medida(v)}")
     if res.avisos:
         print()
         for a in res.avisos:
@@ -140,27 +126,6 @@ def mostrar(res: Resultado) -> None:
     print("\n  Justificativa técnica (para o relatório):")
     for j in res.justificativa:
         print(f"   · {j}")
-
-
-def salvar_excel(res: Resultado, recorte: str) -> Path:
-    PASTA_TABELAS.mkdir(exist_ok=True)
-    nome = f"{datetime.now():%Y%m%d_%H%M%S}_{res.ferramenta}_{'_x_'.join(res.variaveis) or 'total'}.xlsx"
-    caminho = PASTA_TABELAS / nome
-    with pd.ExcelWriter(caminho) as xlsx:
-        info = pd.DataFrame({"Campo": ["Análise", "Recorte", "Unidade", "n válido", "Ausentes"],
-                             "Valor": [res.titulo, recorte, res.unidade, res.n_validos, res.ausentes]})
-        info.to_excel(xlsx, sheet_name="Resumo", index=False)
-        if res.tabela is not None:
-            res.tabela.to_excel(xlsx, sheet_name="Tabela", index=False)
-        for chave, aba in (("percentual", "Percentual"), ("por_categoria", "Por categoria")):
-            if chave in res.extra:
-                res.extra[chave].to_excel(xlsx, sheet_name=aba, index=False)
-        if res.medidas:
-            pd.DataFrame(list(res.medidas.items()), columns=["Medida", "Valor"]).to_excel(
-                xlsx, sheet_name="Medidas", index=False)
-        pd.DataFrame({"Justificativa técnica": res.justificativa + [f"Aviso: {a}" for a in res.avisos]}
-                     ).to_excel(xlsx, sheet_name="Justificativa", index=False)
-    return caminho
 
 
 # ======================================================================
@@ -311,19 +276,9 @@ def opcao_resumo(s: Sessao) -> Resultado:
 
 
 def avisar_unidade(s: Sessao, res: Resultado):
-    """Variável do acidente numa visão de pessoas/veículos: cada acidente pesa
-    pelo número de pessoas/veículos. Correto se a pergunta é sobre pessoas ou
-    veículos; errado se a pergunta é sobre acidentes."""
-
-    if s.visao == "acidentes":
-        return
-    do_acidente = [n for n in res.variaveis
-                   if VARIAVEIS[n].tabela in ("acidentes", "causas_acidente", "tipos_acidente")]
-    if do_acidente:
-        res.avisos.append(
-            f"{', '.join(do_acidente)} é característica do acidente, aqui contada por {s.unidade} "
-            f"(cada acidente pesa pelo número de {s.unidade}). Se a pergunta é sobre acidentes, "
-            "use a visão acidentes.")
+    aviso = aviso_unidade(s.visao, res.variaveis)
+    if aviso:
+        res.avisos.append(aviso)
 
 
 def depois_do_resultado(s: Sessao, res: Resultado):
@@ -340,7 +295,7 @@ def depois_do_resultado(s: Sessao, res: Resultado):
             return
         try:
             if acao == "excel":
-                print(f"\n✓ Salvo em: {salvar_excel(res, s.recorte())}")
+                print(f"\n✓ Salvo em: {exportar.excel(res, s.recorte())}")
             else:
                 lista = graficos.opcoes(res)
                 indice = escolher("Gráficos adequados a este resultado (Aula 06):",

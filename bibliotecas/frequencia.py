@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from .comum import ErroKit, Resultado, fmt
-from .variaveis import CONTINUA, DISCRETA, INDICADOR, NOMINAL, ORDINAL, TEMPO, variavel
+from .variaveis import CONTINUA, DISCRETA, INDICADOR, NOMINAL, ORDINAL, variavel
 
 # Discreta com mais valores diferentes que isto: a Aula 05 indica classes.
 LIMITE_SIMPLES = 30

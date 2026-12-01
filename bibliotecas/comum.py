@@ -47,6 +47,38 @@ def fmt(valor, casas=2):
     return texto.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
+def fmt_celula(coluna, valor) -> str:
+    """Formata uma célula de tabela: colunas com % sempre com 2 casas;
+    inteiros sem casas; reais com 2 casas; texto como está."""
+
+    if valor is None or (isinstance(valor, float) and pd.isna(valor)):
+        return "—"
+    if isinstance(valor, bool) or not isinstance(valor, (int, float)):
+        return fmt_valor(valor)
+    if "%" in str(coluna):
+        return fmt(valor, 2)
+    return fmt(int(valor), 0) if float(valor).is_integer() else fmt(valor, 2)
+
+
+def formatar_tabela(tabela: pd.DataFrame) -> pd.DataFrame:
+    """Cópia da tabela com todos os números como texto no padrão brasileiro."""
+
+    exibir = tabela.copy()
+    for c in exibir.columns:
+        exibir[c] = [fmt_celula(c, v.item() if hasattr(v, "item") else v) for v in exibir[c]]
+    return exibir
+
+
+def formatar_medida(valor) -> str:
+    if isinstance(valor, bool):
+        return str(valor)
+    if isinstance(valor, float):
+        return fmt(valor, 2)
+    if isinstance(valor, int):
+        return fmt(valor, 0)
+    return str(valor)
+
+
 def fmt_valor(valor):
     """Formata um valor qualquer de célula: inteiro sem casas, real com 2 casas."""
 

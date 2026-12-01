@@ -209,6 +209,25 @@ class BasePRF:
         return [n for n in VARIAVEIS if n in colunas]
 
 
+def aviso_unidade(visao: str, variaveis) -> str | None:
+    """Aviso para variável do acidente numa visão de pessoas ou veículos.
+
+    Cada acidente passa a pesar pelo número de pessoas/veículos: correto se a
+    pergunta é sobre pessoas/veículos, errado se é sobre acidentes.
+    """
+
+    if visao == "acidentes":
+        return None
+    do_acidente = [n for n in variaveis
+                   if VARIAVEIS[n].tabela in (ACIDENTES, CAUSAS, TIPOS_ACIDENTE)]
+    if not do_acidente:
+        return None
+    unidade = VISOES[visao]
+    return (f"{', '.join(do_acidente)} é característica do acidente, aqui contada por {unidade} "
+            f"(cada acidente pesa pelo número de {unidade}). Se a pergunta é sobre acidentes, "
+            "use a visão acidentes.")
+
+
 def _lista(valor) -> list:
     """Aceita um valor único ou uma lista/tupla e devolve sempre uma lista."""
 

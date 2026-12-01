@@ -20,7 +20,7 @@ import numpy as np                                  # noqa: E402
 from matplotlib.ticker import FuncFormatter         # noqa: E402
 
 from .comum import ErroKit, Resultado, fmt          # noqa: E402
-from .frequencia import montar_classes, rotulos_classes   # noqa: E402
+from .frequencia import montar_classes   # noqa: E402
 from .variaveis import (DISCRETA, INDICADOR, NOMINAL, ORDINAL, TEMPO,  # noqa: E402
                         variavel)
 
