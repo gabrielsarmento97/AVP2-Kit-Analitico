@@ -27,6 +27,11 @@ from .variaveis import (DISCRETA, INDICADOR, NOMINAL, ORDINAL, TEMPO,  # noqa: E
 PASTA = Path(__file__).resolve().parents[1] / "graficos"
 FONTE = "Fonte: PRF 2017–2025, base tratada"
 COR = "#2f6db5"
+# Cores das categorias nos cruzamentos: as 10 cores padrão do matplotlib
+# (escuras da tab20 = tab10) e depois as 10 versões claras. Até 10 categorias
+# fica igual ao padrão; de 11 a 20 não repete cor.
+_TAB20 = plt.colormaps["tab20"].colors
+CORES = list(_TAB20[0::2]) + list(_TAB20[1::2])
 EIXO_BR = FuncFormatter(lambda x, _: fmt(x, 0) if float(x).is_integer() else fmt(x, 1))
 # Eixo de anos: sem ponto de milhar (2017, não 2.017).
 EIXO_ANO = FuncFormatter(lambda x, _: fmt(x, 0, False) if float(x).is_integer() else fmt(x, 1, False))
@@ -210,13 +215,14 @@ def colunas_agrupadas(res, recorte, empilhadas=False):
     x = np.arange(len(linhas_))
     if empilhadas:
         fundo = np.zeros(len(linhas_))
-        for c in cols:
-            ax.bar(x, pct[c].to_numpy(), bottom=fundo, label=str(c))
+        for i, c in enumerate(cols):
+            ax.bar(x, pct[c].to_numpy(), bottom=fundo, label=str(c), color=CORES[i % len(CORES)])
             fundo += pct[c].to_numpy()
     else:
         largura = 0.8 / len(cols)
         for i, c in enumerate(cols):
-            ax.bar(x + i * largura - 0.4 + largura / 2, pct[c].to_numpy(), width=largura, label=str(c))
+            ax.bar(x + i * largura - 0.4 + largura / 2, pct[c].to_numpy(), width=largura,
+                   label=str(c), color=CORES[i % len(CORES)])
     ax.set_xticks(x, linhas_)
     if len(linhas_) > 6:
         plt.setp(ax.get_xticklabels(), rotation=45, ha="right")
