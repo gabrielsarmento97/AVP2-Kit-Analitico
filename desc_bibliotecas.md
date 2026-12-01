@@ -11,7 +11,6 @@ Para que serve cada biblioteca externa instalada no `.venv` (versões em `requir
 | **matplotlib** | 3.11.2 | Gerar os gráficos de apresentação em PNG | `graficos.py` | histograma da idade das vítimas salvo em `graficos/` para os slides |
 | **openpyxl** | 3.1.5 | Gravar tabelas em `.xlsx`, para colar no relatório ou abrir no Excel; o pandas a usa por baixo quando salva em Excel | saída das tabelas de `frequencia.py`, `cruzamento.py` e `medidas.py` | tabela de frequência de causas exportada para o relatório-resposta |
 | **streamlit** | 1.67.0 | Transformar o Kit numa página no navegador (painel com filtros, tabelas e gráficos), sem HTML nem JavaScript; instala junto o `pyarrow`, que o pandas passa a usar para texto (resultados conferidos: idênticos) | `app.py` | painel com filtro de ano e UF na lateral e o histograma ao lado da tabela, para mostrar à banca |
-| **plotext** *(opcional)* | 6.1.0 | Desenhar um gráfico rápido no próprio terminal, só para conferir o resultado; não serve para apresentação | opção extra em `graficos.py` | olhar o formato da distribuição antes de gerar o PNG final |
 
 ## Em resumo
 
@@ -20,7 +19,6 @@ pandas (+ numpy)  → lê a base e calcula
 matplotlib        → desenha o que vai para o painel e o pitch
 openpyxl          → leva as tabelas para o relatório
 streamlit         → painel no navegador (front-end)
-plotext           → conferência rápida no terminal (opcional)
 ```
 
 ## Por que não há biblioteca estatística extra
