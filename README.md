@@ -57,7 +57,54 @@ pergunta revelada
    → vai para o relatório-resposta, o painel e o pitch
 ```
 
-*(Esta seção será completada com os comandos de cada peça, conforme forem criadas.)*
+### Abrir o menu
+
+```bash
+.venv/bin/python __main__.py
+```
+
+A primeira carga de cada visão leva de 5 a 25 segundos; depois fica em memória até sair.
+
+```
+ 1. Escolher visão (acidentes / pessoas / veículos)
+ 2. Definir filtro (ano, UF, BR, só vítimas)
+ 3. Contagem
+ 4. Distribuição de frequência simples
+ 5. Distribuição de frequência em classes
+ 6. Tabulação cruzada
+ 7. Medidas de tendência central (média, mediana, moda)
+ 8. Medidas de dispersão (amplitude, desvio padrão, CV, outliers)
+ 9. Resumo completo de uma variável
+ 0. Sair
+```
+
+### Passo a passo de uma pergunta
+
+1. **Visão (opção 1)** pela unidade da pergunta: "quantos acidentes…" → acidentes; "quantas vítimas…" → pessoas; "frota…" → veículos.
+2. **Filtro (opção 2)**: ano (`2024`, `2023,2024` ou `2020-2025`), UF (`MG` ou `MG,SP`), BR (`116`). Para vítimas, marque **só vítimas** (exclui testemunhas). Os filtros se acumulam; "Limpar" zera.
+3. **Ferramenta (opções 3 a 9)**: a lista de variáveis mostra **só as válidas** para a ferramenta (ex.: dispersão só lista quantitativas).
+4. **Leia o resultado**: tabela/medidas, unidade, n válido, ausentes, avisos (⚠) e a **justificativa técnica** com a Aula, pronta para o relatório.
+5. **Depois do resultado**: gerar gráfico (só os adequados aparecem; Enter = recomendado) e/ou salvar em Excel. 0 volta ao menu.
+
+### Validações embutidas
+
+| Situação | O que o Kit faz |
+| --- | --- |
+| Média, mediana ou dispersão de variável qualitativa | não oferece; na tendência central, mostra só a moda e explica (Aula 07) |
+| Classes de variável qualitativa / tabela simples de contínua | não oferece; indica a ferramenta certa (Aula 05) |
+| Cruzamento quanti × quanti | não monta tabela de frequência; indica o gráfico de dispersão (Aula 06) |
+| Cruzamento com categorias demais (ex.: município) | recusa e pede para filtrar |
+| Ano, UF ou BR inexistente / recorte vazio | recusa e mantém o filtro anterior |
+| Variável do acidente na visão de pessoas ou veículos | avisa que cada acidente pesa pelo nº de pessoas/veículos |
+| Distribuição assimétrica | avisa para reportar a mediana junto da média |
+| Opção digitada errada ou erro inesperado | mensagem e pergunta de novo; o programa não fecha |
+
+### Saídas
+
+- Gráficos: `graficos/AAAAMMDD_HHMMSS_<gráfico>_<variáveis>.png`
+- Tabelas: `tabelas/AAAAMMDD_HHMMSS_<ferramenta>_<variáveis>.xlsx` (abas: Resumo, Tabela, Percentual/Por categoria, Medidas, Justificativa)
+
+As saídas não vão para o git (são resultados, não código).
 
 ---
 
@@ -69,10 +116,17 @@ pergunta revelada
 | `dicionario_dados.md` | variáveis, tipos, domínios, volumetria, regras de uso e armadilhas da base limpa |
 | `requirements.txt` | bibliotecas e versões do ambiente |
 | `desc_bibliotecas.md` | para que serve cada biblioteca externa do ambiente |
-| `__main__.py` | ponto de entrada: lista e executa as análises |
-| `bibliotecas/` | peças do Kit |
+| `__main__.py` | menu interativo: conversa com o usuário e chama as peças |
+| `bibliotecas/` | peças do Kit (cálculo; não sabem nada do menu) |
 | `bibliotecas/variaveis.py` | tipo estatístico de cada variável (Aula 02): fonte única usada por todas as peças |
+| `bibliotecas/comum.py` | erro amigável (ErroKit), resultado padrão e números no formato brasileiro |
+| `bibliotecas/base.py` | carga da base e as três visões (acidentes, pessoas, veículos), com filtros |
+| `bibliotecas/frequencia.py` | contagens e distribuições simples e em classes (Aula 05) |
+| `bibliotecas/cruzamento.py` | tabulação cruzada quali × quali, quali × quanti e quanti × quanti (Aula 06) |
+| `bibliotecas/medidas.py` | tendência central, dispersão e resumo (Aulas 07 e 08) |
+| `bibliotecas/graficos.py` | gráficos compatíveis com cada resultado (Aula 06) |
 | `graficos/` | gráficos gerados (PNG) |
+| `tabelas/` | tabelas exportadas (xlsx) |
 | `CLAUDE.md` | instruções de desenvolvimento para o assistente (não é guia de uso) |
 
 A base limpa fica fora do Kit, em `../Base_tratada/dados_revisados/` (gerada por `../Base_tratada/tratar_prf.py`).
