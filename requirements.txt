@@ -1,7 +1,7 @@
-# Dependências do Kit Analítico
-# Instalação: pip install -r requirements.txt
-pandas>=3.0
-numpy>=1.26
-matplotlib>=3.8
-openpyxl>=3.1  # exportar tabelas para .xlsx
-plotext>=5.2  # opcional: gráfico rápido no terminal
+# Dependências do Kit Analítico (versões fixas: toda a equipe usa as mesmas)
+# Instalação: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+pandas==3.1.2
+numpy==2.5.5
+matplotlib==3.11.2
+openpyxl==3.1.5  # exportar tabelas para .xlsx
+plotext==6.1.0  # opcional: gráfico rápido no terminal
