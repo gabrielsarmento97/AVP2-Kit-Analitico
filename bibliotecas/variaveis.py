@@ -160,6 +160,14 @@ VARIAVEIS = {
 }
 
 
+# Variáveis cujos valores são anos: exibidas sem ponto de milhar (2017, não 2.017).
+ESCALA_ANO = ("ano", "ano_fabricacao_veiculo")
+
+
+def eh_ano(nome: str) -> bool:
+    return nome in ESCALA_ANO
+
+
 def variavel(nome: str) -> Variavel:
     """Devolve a descrição da variável, com erro claro se o nome não existir."""
 

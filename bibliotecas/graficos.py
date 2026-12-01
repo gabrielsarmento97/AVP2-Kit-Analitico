@@ -22,12 +22,20 @@ from matplotlib.ticker import FuncFormatter         # noqa: E402
 from .comum import ErroKit, Resultado, fmt          # noqa: E402
 from .frequencia import montar_classes   # noqa: E402
 from .variaveis import (DISCRETA, INDICADOR, NOMINAL, ORDINAL, TEMPO,  # noqa: E402
-                        variavel)
+                        eh_ano, variavel)
 
 PASTA = Path(__file__).resolve().parents[1] / "graficos"
 FONTE = "Fonte: PRF 2017–2025, base tratada"
 COR = "#2f6db5"
 EIXO_BR = FuncFormatter(lambda x, _: fmt(x, 0) if float(x).is_integer() else fmt(x, 1))
+# Eixo de anos: sem ponto de milhar (2017, não 2.017).
+EIXO_ANO = FuncFormatter(lambda x, _: fmt(x, 0, False) if float(x).is_integer() else fmt(x, 1, False))
+
+
+def _eixo(nome: str) -> FuncFormatter:
+    """Formatador do eixo que mostra os valores da variável."""
+
+    return EIXO_ANO if eh_ano(nome) else EIXO_BR
 
 
 # ----------------------------------------------------------------------
@@ -153,7 +161,7 @@ def histograma(res, recorte):
     larguras = np.diff(limites)
     ax.bar(limites[:-1], fi, width=larguras, align="edge", color=COR, edgecolor="white")
     ax.yaxis.set_major_formatter(EIXO_BR)
-    ax.xaxis.set_major_formatter(EIXO_BR)
+    ax.xaxis.set_major_formatter(_eixo(res.variaveis[0]))
     ax.set_xticks(limites)
     plt.setp(ax.get_xticklabels(), rotation=45, ha="right")
     ax.set_ylabel(f"Frequência absoluta ({res.unidade})")
@@ -169,7 +177,7 @@ def ogiva(res, recorte):
     fig, ax = _figura(res, recorte)
     ax.plot(limites, acumulada, marker="o", color=COR)
     ax.yaxis.set_major_formatter(EIXO_BR)
-    ax.xaxis.set_major_formatter(EIXO_BR)
+    ax.xaxis.set_major_formatter(_eixo(res.variaveis[0]))
     ax.set_ylabel(f"Frequência acumulada Fi ({res.unidade})")
     ax.set_xlabel(_rotulo_eixo(res.variaveis[0]) + " — fronteira superior da classe")
     return _salvar(fig, res, "ogiva"), (
@@ -182,7 +190,7 @@ def boxplot(res, recorte):
     ax.boxplot(res.dados.to_numpy(dtype=float), vert=False, widths=0.5,
                flierprops={"markersize": 2, "alpha": 0.3})
     ax.set_yticks([])
-    ax.xaxis.set_major_formatter(EIXO_BR)
+    ax.xaxis.set_major_formatter(_eixo(res.variaveis[0]))
     ax.set_xlabel(_rotulo_eixo(res.variaveis[0]))
     return _salvar(fig, res, "boxplot"), (
         "Box-plot: mínimo, Q1, mediana, Q3, máximo e valores discrepantes (pontos); "
@@ -236,7 +244,7 @@ def boxplot_grupos(res, recorte):
     ax.set_xticks(range(1, len(categorias) + 1), [str(c) for c in categorias])
     if len(categorias) > 6:
         plt.setp(ax.get_xticklabels(), rotation=45, ha="right")
-    ax.yaxis.set_major_formatter(EIXO_BR)
+    ax.yaxis.set_major_formatter(_eixo(num))
     ax.set_ylabel(_rotulo_eixo(num))
     ax.set_xlabel(_rotulo_eixo(cat))
     return _salvar(fig, res, "boxplot_grupos"), (
@@ -248,8 +256,8 @@ def dispersao(res, recorte):
     x, y = res.variaveis
     fig, ax = _figura(res, recorte)
     ax.scatter(res.dados[x], res.dados[y], s=3, alpha=0.2, color=COR, rasterized=True)
-    ax.xaxis.set_major_formatter(EIXO_BR)
-    ax.yaxis.set_major_formatter(EIXO_BR)
+    ax.xaxis.set_major_formatter(_eixo(x))
+    ax.yaxis.set_major_formatter(_eixo(y))
     ax.set_xlabel(_rotulo_eixo(x))
     ax.set_ylabel(_rotulo_eixo(y))
     return _salvar(fig, res, "dispersao"), (

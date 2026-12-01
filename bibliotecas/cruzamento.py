@@ -16,7 +16,7 @@ import pandas as pd
 
 from .comum import ErroKit, Resultado, fmt
 from .frequencia import montar_classes, rotulos_classes, serie_valida
-from .variaveis import DISCRETA, NOMINAL, ORDINAL, variavel
+from .variaveis import DISCRETA, NOMINAL, ORDINAL, eh_ano, variavel
 
 BASES = {"total": "total geral", "linha": "total da linha", "coluna": "total da coluna"}
 # Acima disto a tabela fica ilegível no terminal; pede-se para filtrar.
@@ -95,6 +95,7 @@ def _quali_quali(df, linha, coluna, unidade, base) -> Resultado:
         variaveis=(linha, coluna), unidade=unidade, n_validos=len(pares), ausentes=perdidos,
         tabela=com_totais.reset_index(),
         extra={"percentual": percentual.reset_index(), "base": base, "contagem": contagem},
+        sem_milhar=(vl.rotulo,) if eh_ano(linha) else (),
         justificativa=[
             f"Tabulação cruzada qualitativa × qualitativa: \"{linha}\" ({vl.tipo_texto}) "
             f"nas linhas e \"{coluna}\" ({vc.tipo_texto}) nas colunas; células = contagens de {unidade}.",
@@ -117,8 +118,9 @@ def _quali_quanti(df, cat, num, unidade) -> Resultado:
         raise ErroKit(f'"{cat}" tem {categorias.nunique()} categorias neste recorte (limite '
                       f"{MAX_CATEGORIAS_QN}). Filtre o recorte ou use uma variável agrupada.")
 
-    limites, indice, textos = montar_classes(pares[num], vnum.tipo == DISCRETA)
-    rotulos = rotulos_classes(limites)
+    milhar = not eh_ano(num)
+    limites, indice, textos = montar_classes(pares[num], vnum.tipo == DISCRETA, milhar=milhar)
+    rotulos = rotulos_classes(limites, milhar)
     classes = pd.Categorical([rotulos[i] for i in indice], categories=rotulos, ordered=True)
     contagem = pd.crosstab(categorias.to_numpy(), classes)
     contagem = contagem.loc[_ordenar(contagem.index, vcat, contagem.sum(axis=1))]
@@ -143,6 +145,9 @@ def _quali_quanti(df, cat, num, unidade) -> Resultado:
         n_validos=len(pares), ausentes=perdidos, tabela=contagem.reset_index(),
         dados=pares.assign(**{cat: categorias}),
         extra={"por_categoria": por_categoria.reset_index()},
+        # Anos sem ponto de milhar: a categoria (se for o ano) e a média/mediana
+        # do resumo por categoria (se a quantitativa for um ano).
+        sem_milhar=((vcat.rotulo,) if eh_ano(cat) else ()) + (() if milhar else ("Média", "Mediana")),
         justificativa=[
             f"Tabulação cruzada qualitativa × quantitativa: \"{num}\" ({vnum.tipo_texto}) "
             f"agrupada em classes e cruzada com as categorias de \"{cat}\" ({vcat.tipo_texto}).",
@@ -163,6 +168,7 @@ def _quanti_quanti(df, x, y, unidade) -> Resultado:
         titulo=f"Cruzamento — {vx.rotulo} × {vy.rotulo}", ferramenta="cruzada_nn",
         variaveis=(x, y), unidade=unidade, n_validos=len(pares), ausentes=perdidos,
         tabela=amostra, dados=pares,
+        sem_milhar=tuple(v.rotulo for n, v in ((x, vx), (y, vy)) if eh_ano(n)),
         justificativa=[
             f"Cruzamento quantitativa × quantitativa: \"{x}\" e \"{y}\" são quantitativas, "
             "então não se monta distribuição de frequência; cada caso é um par ordenado (x, y).",

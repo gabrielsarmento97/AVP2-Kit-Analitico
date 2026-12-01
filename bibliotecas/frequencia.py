@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from .comum import ErroKit, Resultado, fmt
-from .variaveis import CONTINUA, DISCRETA, INDICADOR, NOMINAL, ORDINAL, variavel
+from .variaveis import CONTINUA, DISCRETA, INDICADOR, NOMINAL, ORDINAL, eh_ano, variavel
 
 # Discreta com mais valores diferentes que isto: a Aula 05 indica classes.
 LIMITE_SIMPLES = 30
@@ -126,7 +126,7 @@ def distribuicao_simples(df: pd.DataFrame, nome: str, unidade: str) -> Resultado
 # ----------------------------------------------------------------------
 # Distribuição em classes
 # ----------------------------------------------------------------------
-def montar_classes(validos: pd.Series, discreta: bool, k=None):
+def montar_classes(validos: pd.Series, discreta: bool, k=None, milhar=True):
     """Define as classes pela Aula 05. Devolve (limites, índice da classe de cada valor, textos).
 
     - k formal = √n (n ≥ 25), limitado a 5–20 classes (recomendação da Aula 05);
@@ -164,7 +164,8 @@ def montar_classes(validos: pd.Series, discreta: bool, k=None):
     k_pedido = k
     k = max(1, math.ceil(round((maior - menor) / h, 9)))   # garante que o maior valor entra
     limites = [menor + i * h for i in range(k + 1)]
-    textos.append(f"Amplitude de classe h = (maior − menor) ÷ k = ({fmt(maior, casas)} − {fmt(menor, casas)}) "
+    textos.append(f"Amplitude de classe h = (maior − menor) ÷ k = "
+                  f"({fmt(maior, casas, milhar)} − {fmt(menor, casas, milhar)}) "
                   f"÷ {k_pedido}, arredondada para cima: h = {fmt(h, casas)}"
                   + (f"; com esse h, bastam {k} classes para cobrir do menor ao maior valor."
                      if k != k_pedido else f"; {k} classes."))
@@ -173,9 +174,11 @@ def montar_classes(validos: pd.Series, discreta: bool, k=None):
     return limites, indice, textos
 
 
-def rotulos_classes(limites: list) -> list:
+def rotulos_classes(limites: list, milhar=True) -> list:
+    """milhar=False quando os limites são anos (1950 |– 1954, não 1.950 |– 1.954)."""
+
     casas = 0 if all(float(x).is_integer() for x in limites) else 2
-    rot = [f"{fmt(a, casas)} |– {fmt(b, casas)}" for a, b in zip(limites[:-1], limites[1:])]
+    rot = [f"{fmt(a, casas, milhar)} |– {fmt(b, casas, milhar)}" for a, b in zip(limites[:-1], limites[1:])]
     rot[-1] = rot[-1].replace("|–", "|–|")
     return rot
 
@@ -188,9 +191,10 @@ def distribuicao_classes(df: pd.DataFrame, nome: str, unidade: str, k=None) -> R
         raise ErroKit(f'"{nome}" é {v.tipo_texto}: classes só se aplicam a variáveis quantitativas.'
                       "\n  Use a distribuição de frequência simples.")
 
-    limites, indice, textos = montar_classes(validos, v.tipo == DISCRETA, k)
+    milhar = not eh_ano(nome)
+    limites, indice, textos = montar_classes(validos, v.tipo == DISCRETA, k, milhar)
     contagem = pd.Series(np.bincount(indice, minlength=len(limites) - 1),
-                         index=rotulos_classes(limites))
+                         index=rotulos_classes(limites, milhar))
     tabela = tabela_frequencia(contagem, f"{v.rotulo}" + (f" ({v.unidade})" if v.unidade else ""))
     tabela.insert(1, "PM", [(a + b) / 2 for a, b in zip(limites[:-1], limites[1:])])
 
@@ -198,7 +202,7 @@ def distribuicao_classes(df: pd.DataFrame, nome: str, unidade: str, k=None) -> R
         titulo=f"Distribuição de frequência em classes — {v.rotulo}", ferramenta="classes",
         variaveis=(nome,), unidade=unidade, n_validos=len(validos), ausentes=ausentes,
         tabela=tabela, dados=validos,
-        extra={"limites": limites},
+        extra={"limites": limites}, sem_milhar=() if milhar else ("PM",),
         justificativa=[
             f"Distribuição em classes: \"{nome}\" é quantitativa "
             f"{'discreta com muitos valores' if v.tipo == DISCRETA else 'contínua'}, "

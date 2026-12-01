@@ -214,16 +214,17 @@ for aviso in res.avisos:
 esquerda, direita = st.columns([1, 1])
 with esquerda:
     if res.tabela is not None:
-        st.dataframe(formatar_tabela(res.tabela), hide_index=True, width="stretch")
+        st.dataframe(formatar_tabela(res.tabela, res.sem_milhar), hide_index=True, width="stretch")
     if "percentual" in res.extra:
         st.markdown(f"**Frequência relativa (%) sobre o {BASES[res.extra['base']]}**")
-        st.dataframe(formatar_tabela(res.extra["percentual"]), hide_index=True, width="stretch")
+        st.dataframe(formatar_tabela(res.extra["percentual"], res.sem_milhar), hide_index=True, width="stretch")
     if "por_categoria" in res.extra:
         st.markdown("**Resumo por categoria**")
-        st.dataframe(formatar_tabela(res.extra["por_categoria"]), hide_index=True, width="stretch")
+        st.dataframe(formatar_tabela(res.extra["por_categoria"], res.sem_milhar), hide_index=True, width="stretch")
     if res.medidas:
         st.dataframe(pd.DataFrame({"Medida": list(res.medidas),
-                                   "Valor": [formatar_medida(v) for v in res.medidas.values()]}),
+                                   "Valor": [formatar_medida(v, k not in res.sem_milhar)
+                                             for k, v in res.medidas.items()]}),
                      hide_index=True, width="stretch")
 
 with direita:

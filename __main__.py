@@ -92,10 +92,10 @@ def confirmar(texto: str) -> bool:
 # ======================================================================
 # Exibição dos resultados
 # ======================================================================
-def mostrar_tabela(tabela: pd.DataFrame, titulo: str = "") -> None:
+def mostrar_tabela(tabela: pd.DataFrame, titulo: str = "", sem_milhar=()) -> None:
     if titulo:
         print(f"\n  {titulo}")
-    exibir = formatar_tabela(tabela)
+    exibir = formatar_tabela(tabela, sem_milhar)
     if len(exibir) > MAX_LINHAS_TELA:
         print(exibir.head(MAX_LINHAS_TELA).to_string(index=False))
         print(f"  … {len(exibir) - MAX_LINHAS_TELA} linhas não mostradas (salve em Excel para ver tudo).")
@@ -109,16 +109,17 @@ def mostrar(res: Resultado) -> None:
     print(f"  Unidade: {res.unidade} | n válido = {fmt(res.n_validos, 0)} | ausentes = {fmt(res.ausentes, 0)}")
     print("─" * 78)
     if res.tabela is not None:
-        mostrar_tabela(res.tabela)
+        mostrar_tabela(res.tabela, sem_milhar=res.sem_milhar)
     if "percentual" in res.extra:
         base = BASES[res.extra["base"]]
-        mostrar_tabela(res.extra["percentual"], f"Frequência relativa (%) sobre o {base}:")
+        mostrar_tabela(res.extra["percentual"], f"Frequência relativa (%) sobre o {base}:",
+                       res.sem_milhar)
     if "por_categoria" in res.extra:
-        mostrar_tabela(res.extra["por_categoria"], "Resumo por categoria:")
+        mostrar_tabela(res.extra["por_categoria"], "Resumo por categoria:", res.sem_milhar)
     if res.medidas:
         largura = max(len(k) for k in res.medidas)
         for k, v in res.medidas.items():
-            print(f"  {k:<{largura}} : {formatar_medida(v)}")
+            print(f"  {k:<{largura}} : {formatar_medida(v, k not in res.sem_milhar)}")
     if res.avisos:
         print()
         for a in res.avisos:

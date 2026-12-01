@@ -11,7 +11,7 @@ import pandas as pd
 
 from .comum import ErroKit, Resultado, fmt, fmt_valor
 from .frequencia import serie_valida
-from .variaveis import TEMPO
+from .variaveis import TEMPO, eh_ano
 
 # Tolerância do Kit para chamar a distribuição de "aproximadamente simétrica":
 # |média − mediana| até 5% do desvio padrão. Critério prático, não da aula.
@@ -32,10 +32,10 @@ def _moda(validos: pd.Series):
     return modas, maior, ("bimodal" if len(modas) == 2 else f"multimodal ({len(modas)} modas)")
 
 
-def _texto_moda(modas: list, rotulo_tipo: str) -> str:
+def _texto_moda(modas: list, milhar=True) -> str:
     if not modas:
         return "não há (amodal)"
-    mostrar = [fmt_valor(m.item() if isinstance(m, np.generic) else m) for m in modas[:5]]
+    mostrar = [fmt_valor(m.item() if isinstance(m, np.generic) else m, milhar) for m in modas[:5]]
     return "; ".join(mostrar) + (" …" if len(modas) > 5 else "")
 
 
@@ -75,7 +75,8 @@ def tendencia_central(df: pd.DataFrame, nome: str, unidade: str) -> Resultado:
     v, validos, ausentes = serie_valida(df, nome)
     modas, freq, classe = _moda(validos)
     base = dict(variaveis=(nome,), unidade=unidade, n_validos=len(validos), ausentes=ausentes,
-                ferramenta="central", dados=validos)
+                ferramenta="central", dados=validos,
+                sem_milhar=("Média", "Mediana") if eh_ano(nome) else ())
 
     if not v.quantitativa:
         # Qualitativa ou tempo: só a moda faz sentido (Aula 07).
@@ -88,7 +89,7 @@ def tendencia_central(df: pd.DataFrame, nome: str, unidade: str) -> Resultado:
             aviso = "Média e mediana não foram calculadas porque a variável não é quantitativa."
         return Resultado(
             titulo=f"Tendência central — {v.rotulo}",
-            medidas={"Moda": _texto_moda(modas, v.tipo),
+            medidas={"Moda": _texto_moda(modas, not eh_ano(nome)),
                      "Frequência da moda": freq,
                      "Frequência da moda (%)": freq / len(validos) * 100,
                      "Classificação": classe},
@@ -113,7 +114,7 @@ def tendencia_central(df: pd.DataFrame, nome: str, unidade: str) -> Resultado:
                       "prefira a classe modal na distribuição em classes.")
     return Resultado(
         titulo=f"Tendência central — {v.rotulo}" + (f" ({v.unidade})" if v.unidade else ""),
-        medidas={"Média": media, "Mediana": mediana, "Moda": _texto_moda(modas, v.tipo),
+        medidas={"Média": media, "Mediana": mediana, "Moda": _texto_moda(modas, not eh_ano(nome)),
                  "Classificação da moda": classe, "Forma da distribuição": forma},
         justificativa=[
             f'"{nome}" é {v.tipo_texto}: média, mediana e moda se aplicam.',
@@ -147,7 +148,7 @@ def dispersao(df: pd.DataFrame, nome: str, unidade: str) -> Resultado:
         "Mínimo": float(validos.min()), "Máximo": float(validos.max()),
         "Amplitude": amplitude, "Média": media,
         "Variância (populacional)": variancia, "Desvio padrão (populacional)": desvio,
-        "Média ± desvio padrão": f"{fmt(media)} ± {fmt(desvio)}",
+        "Média ± desvio padrão": f"{fmt(media, milhar=not eh_ano(nome))} ± {fmt(desvio)}",
         "Coeficiente de variação (%)": cv if cv is not None else "não definido (média = 0)",
         "Valores fora de média ± 3σ": fora,
     }
@@ -161,6 +162,7 @@ def dispersao(df: pd.DataFrame, nome: str, unidade: str) -> Resultado:
         titulo=f"Medidas de dispersão — {v.rotulo}" + (f" ({v.unidade})" if v.unidade else ""),
         ferramenta="dispersao", variaveis=(nome,), unidade=unidade,
         n_validos=len(validos), ausentes=ausentes, medidas=medidas, dados=validos,
+        sem_milhar=("Mínimo", "Máximo", "Média") if eh_ano(nome) else (),
         justificativa=[
             f'"{nome}" é {v.tipo_texto}: medidas de dispersão se aplicam.',
             "Variância e desvio padrão populacionais (÷ N): a base é um censo do recorte, "
@@ -187,7 +189,7 @@ def resumo(df: pd.DataFrame, nome: str, unidade: str) -> Resultado:
             unidade=unidade, n_validos=len(validos), ausentes=ausentes, dados=validos,
             medidas={"Tipo": v.tipo_texto, "Casos válidos": len(validos), "Ausentes": ausentes,
                      "Categorias distintas": int(validos.nunique()),
-                     "Moda": _texto_moda(modas, v.tipo),
+                     "Moda": _texto_moda(modas, not eh_ano(nome)),
                      "Frequência da moda (%)": freq / len(validos) * 100},
             justificativa=[f'"{nome}" é {v.tipo_texto}: resumo por contagem e moda. '
                            "Medidas numéricas não se aplicam."],
@@ -201,10 +203,12 @@ def resumo(df: pd.DataFrame, nome: str, unidade: str) -> Resultado:
         titulo=f"Resumo — {v.rotulo}" + (f" ({v.unidade})" if v.unidade else ""),
         ferramenta="resumo", variaveis=(nome,), unidade=unidade,
         n_validos=len(validos), ausentes=ausentes, dados=validos,
+        sem_milhar=(("Mínimo", "Q1", "Mediana (Q2)", "Q3", "Máximo", "Média")
+                    if eh_ano(nome) else ()),
         medidas={"Tipo": v.tipo_texto, "Casos válidos": len(validos), "Ausentes": ausentes,
                  "Mínimo": float(validos.min()), "Q1": q1, "Mediana (Q2)": q2, "Q3": q3,
                  "Máximo": float(validos.max()), "Amplitude interquartil (Q3 − Q1)": q3 - q1,
-                 "Média": media, "Moda": _texto_moda(modas, v.tipo),
+                 "Média": media, "Moda": _texto_moda(modas, not eh_ano(nome)),
                  "Desvio padrão (populacional)": desvio,
                  "CV (%)": desvio / media * 100 if media else "não definido",
                  "Forma da distribuição": _forma(media, q2, desvio)},
