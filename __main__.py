@@ -8,6 +8,7 @@ erro vira mensagem: o programa nunca termina com erro técnico no meio do uso.
 As peças de cálculo ficam em bibliotecas/; este arquivo só conversa com o usuário.
 """
 
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -37,6 +38,23 @@ def ler(texto: str) -> str:
     except EOFError:
         print()
         sys.exit(0)
+
+
+def limpar_tela():
+    """Limpa o terminal (cls no Windows, clear no Linux/macOS).
+
+    Só limpa num terminal interativo: com a saída redirecionada para arquivo
+    (testes), não faz nada.
+    """
+
+    if sys.stdout.isatty():
+        os.system("cls" if os.name == "nt" else "clear")
+
+
+def pausar():
+    """Segura a mensagem na tela até o usuário ler (antes da próxima limpeza)."""
+
+    ler("\nPressione Enter para voltar ao menu…")
 
 
 def escolher(titulo: str, opcoes: list, padrao=None, voltar=True):
@@ -370,6 +388,7 @@ def main():
         print(f"✗ Não foi possível carregar a base: {e}")
         return
     while True:
+        limpar_tela()
         cabecalho(s)
         for i, (texto, _) in enumerate(MENU, 1):
             print(f" {i}. {texto}")
@@ -380,21 +399,26 @@ def main():
             return
         if not (escolha.isdigit() and 1 <= int(escolha) <= len(MENU)):
             print(f"  ✗ Opção inválida. Digite um número de 0 a {len(MENU)}.")
+            pausar()
             continue
         try:
             res = MENU[int(escolha) - 1][1](s)
             if isinstance(res, Resultado):
                 avisar_unidade(s, res)
+                limpar_tela()          # o resultado aparece sozinho na tela
                 mostrar(res)
                 depois_do_resultado(s, res)
         except Voltar:
             continue
         except ErroKit as e:
             print(f"\n✗ {e}")
+            pausar()
         except KeyboardInterrupt:
             print("\n(interrompido; voltando ao menu)")
+            pausar()
         except Exception as e:   # rede de segurança: nunca encerrar no meio do uso
             print(f"\n✗ Erro inesperado: {type(e).__name__}: {e}\n  Voltando ao menu.")
+            pausar()
 
 
 if __name__ == "__main__":
